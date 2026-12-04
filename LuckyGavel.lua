@@ -728,13 +728,36 @@ ledgerBtn:SetScript("OnLeave", function(self)
     GameTooltip:Hide()
 end)
 
+-- Tiny Clear All button next to Log
+local clearAllBtn = MakeHeaderSmallButton(24, "Clr")
+clearAllBtn:SetPoint("RIGHT", ledgerBtn, "LEFT", -3, 0)
+clearAllBtn:SetScript("OnClick", function()
+    if not db then return end
+    db.payouts[NS.GetCharKey()] = {}
+    timerScrollOffset = 0
+    UpdateTimerBars()
+end)
+clearAllBtn:SetScript("OnEnter", function(self)
+    self:SetBackdropBorderColor(1, 0.38, 0.38, 1)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("Clear All Timers", 1, 0.45, 0.45)
+    GameTooltip:AddLine("Remove all active payout timers (/gavel clear)", 0.8, 0.8, 0.8)
+    GameTooltip:Show()
+end)
+clearAllBtn:SetScript("OnLeave", function(self)
+    local th = NS.GetTheme()
+    self:SetBackdropBorderColor(th.accent[1], th.accent[2], th.accent[3], 0.75)
+    GameTooltip:Hide()
+end)
+
 local anchorTitle = timerAnchor:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 anchorTitle:SetPoint("LEFT", shrinkBtn, "RIGHT", 5, 0)
 anchorTitle:SetJustifyH("LEFT")
 anchorTitle:SetWordWrap(false)
+anchorTitle:SetText("GAVEL")
 
 local anchorTotal = timerAnchor:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-anchorTotal:SetPoint("RIGHT", ledgerBtn, "LEFT", -5, 0)
+anchorTotal:SetPoint("RIGHT", clearAllBtn, "LEFT", -5, 0)
 anchorTotal:SetJustifyH("RIGHT")
 
 -- Tooltip when hovering the timer header in Shrunk mode
@@ -1059,6 +1082,7 @@ UpdateTimerBars = function()
         timerAnchor:SetWidth(SHRUNK_WIDTH)
         collapseBtn:Hide()
         ledgerBtn:Hide()
+        clearAllBtn:Hide()
 
         shrinkBtn:ClearAllPoints()
         shrinkBtn:SetPoint("LEFT", timerAnchor, "LEFT", 3, 0)
@@ -1099,6 +1123,7 @@ UpdateTimerBars = function()
     timerAnchor:SetWidth(BAR_WIDTH)
     collapseBtn:Show()
     ledgerBtn:Show()
+    clearAllBtn:Show()
 
     shrinkBtn:ClearAllPoints()
     shrinkBtn:SetPoint("LEFT", collapseBtn, "RIGHT", 2, 0)
@@ -1107,7 +1132,7 @@ UpdateTimerBars = function()
     anchorTitle:ClearAllPoints()
     anchorTitle:SetPoint("LEFT", shrinkBtn, "RIGHT", 5, 0)
     anchorTotal:ClearAllPoints()
-    anchorTotal:SetPoint("RIGHT", ledgerBtn, "LEFT", -5, 0)
+    anchorTotal:SetPoint("RIGHT", clearAllBtn, "LEFT", -5, 0)
 
     collapseBtn.txt:SetText(db.timersCollapsed and "+" or "-")
 
@@ -1115,20 +1140,15 @@ UpdateTimerBars = function()
     local maxOffset = math.max(0, #list - maxRows)
     timerScrollOffset = math.max(0, math.min(timerScrollOffset, maxOffset))
 
+    anchorTitle:SetText("GAVEL")
+
     if #list == 0 then
         if isUnlocked then
-            anchorTitle:SetText(string.format("PAYOUTS (%d ROWS)", maxRows))
             anchorTotal:SetText("|cff" .. th.accentHex .. db.timerGrow .. "|r")
         else
-            anchorTitle:SetText("PAYOUTS (0)")
             anchorTotal:SetText("|cff7a8294No Auctions|r")
         end
     else
-        if readyCount > 0 then
-            anchorTitle:SetText(string.format("PAYOUTS (%d |cff38eb7a%d READY|r)", #list, readyCount))
-        else
-            anchorTitle:SetText(string.format("PAYOUTS (%d)", #list))
-        end
         anchorTotal:SetText(totalIncoming > 0 and NS.FormatMoney(totalIncoming) or "")
     end
 
@@ -1803,7 +1823,7 @@ local function ApplyCoreAppearance()
     NS.ApplyFont(anchorTitle, 11, "")
     NS.ApplyFont(anchorTotal, 11, "")
 
-    for _, btn in ipairs({ collapseBtn, shrinkBtn, ledgerBtn }) do
+    for _, btn in ipairs({ collapseBtn, shrinkBtn, clearAllBtn, ledgerBtn }) do
         btn:SetBackdropColor(th.btnBg[1], th.btnBg[2], th.btnBg[3], 0.95)
         btn:SetBackdropBorderColor(th.accent[1], th.accent[2], th.accent[3], 0.75)
         btn.txt:SetTextColor(th.accent[1], th.accent[2], th.accent[3])

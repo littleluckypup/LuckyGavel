@@ -1,0 +1,8 @@
+package-as: LuckyGavel
+
+ignore:
+  - .github
+  - .gitignore
+  - .pkgmeta
+  - README.md
+  - "*.zip"
