@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Lucky Gavel
+## Notes: Animated gavel sale popup, collapsible payout cooldown bars, AH ledger, and craft profit tracker.
+## Author: LittleLuckyPup
+## Version: 1.7.0
+## SavedVariables: LuckyGavelDB
+
+LuckyGavel.lua
+LuckyGavel_Ledger.lua
+LuckyGavel_Options.lua
